@@ -1,0 +1,69 @@
+<!-- Section Header -->
+<div class="flex items-center justify-between mb-4">
+  <h3 class="text-sm font-semibold text-white uppercase tracking-wider flex items-center gap-2">
+    <svg class="w-4 h-4 text-blue-400/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+    </svg>
+    7-Day Forecast
+  </h3>
+</div>
+
+<!-- Skeleton Loading -->
+<div *ngIf="loading$ | async" class="animate-pulse">
+  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3">
+    <div *ngFor="let i of [1,2,3,4,5,6,7]" class="h-44 rounded-2xl bg-white/5"></div>
+  </div>
+</div>
+
+<!-- Forecast Cards -->
+<div *ngIf="(loading$ | async) === false && (forecast$ | async) as forecasts" class="animate-slideUp">
+  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3">
+    <div
+      *ngFor="let day of forecasts; trackBy: trackByDate; let i = index"
+      class="group relative p-4 rounded-2xl border transition-all duration-300 text-center"
+      [class]="day.isExtended
+        ? 'bg-white/[0.02] border-white/5 opacity-50'
+        : isToday(day.date)
+          ? 'bg-gradient-to-b from-blue-500/10 to-cyan-500/5 border-blue-500/20 hover:border-blue-400/30 hover:from-blue-500/15 hover:to-cyan-500/10'
+          : 'bg-white/[0.03] border-white/5 hover:bg-white/[0.06] hover:border-white/10'"
+    >
+      <!-- Today badge -->
+      <div
+        *ngIf="isToday(day.date)"
+        class="absolute -top-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-blue-500 text-[10px] font-semibold text-white uppercase tracking-wider"
+      >
+        Today
+      </div>
+
+      <!-- Day name -->
+      <p class="text-xs font-medium text-blue-200/60 mt-1">{{ getShortDay(day.dayName, day.date) }}</p>
+      <p class="text-[10px] text-blue-200/30">{{ formatDate(day.date) }}</p>
+
+      <!-- Icon -->
+      <div class="my-2" *ngIf="!day.isExtended">
+        <img
+          [src]="getWeatherIconUrl(day.icon)"
+          [alt]="day.description"
+          class="w-12 h-12 mx-auto drop-shadow-lg group-hover:scale-110 transition-transform duration-300"
+        />
+      </div>
+      <div class="my-2 flex items-center justify-center h-12" *ngIf="day.isExtended">
+        <svg class="w-8 h-8 text-blue-200/20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"/>
+        </svg>
+      </div>
+
+      <!-- Temps -->
+      <div *ngIf="!day.isExtended">
+        <p class="text-lg font-light text-white">{{ day.maxTemp }}°</p>
+        <p class="text-xs text-blue-200/30">{{ day.minTemp }}°</p>
+      </div>
+      <div *ngIf="day.isExtended">
+        <p class="text-xs text-blue-200/30 mt-2">No data</p>
+      </div>
+
+      <!-- Description -->
+      <p *ngIf="!day.isExtended" class="text-[10px] text-blue-200/40 mt-2 capitalize truncate">{{ day.description }}</p>
+    </div>
+  </div>
+</div>
